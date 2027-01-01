@@ -1,0 +1,12 @@
+const check=require('node:test');
+const assert=require('node:assert/strict');
+const eq=assert.deepEqual;
+const {run}=require('./core');
+const {compare}=require('./core');
+check('reordered objects',()=>eq(compare({a:1,b:2},{b:2,a:1}),[]));
+check('pointer',()=>eq(compare({'a/b~':1}, {})[0].path,'/a~1b~0'));
+check('array',()=>eq(compare([1],[1,2])[0].path,'/1'));
+check('root',()=>eq(compare(null,0)[0].path,''));
+check('mask',()=>eq(compare({}, {a:'secret'}, {hide:true}),[{op:'added',path:'/a'}]));
+check('bad input',()=>assert.throws(()=>run('{','{}')));
+check('prototype key',()=>eq(compare({},JSON.parse('{"__proto__":2}'))[0].op,'added'));
